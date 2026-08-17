@@ -1,0 +1,74 @@
+# All combinations are evaluated on dev first. Use test only for finalists.
+#
+# CHANGED FROM ORIGINAL: data.* paths now point at the reservoir-sampled
+# corpus + filtered queries/qrels produced by sample_corpus.py, instead of
+# the full 155k-patient corpus. This is what makes all 12 underlying index
+# builds (4 embedding_models x 3 chunk_configs -- the 4 retrievers below
+# reuse each index, so there are only 12 embedding jobs, not 48) finish on
+# a laptop/Colab instead of crashing. Nothing in run_experiments.py needs
+# to change; it just reads whatever paths are given here.
+#
+# Run once, before any experiments:
+#   python sample_corpus.py \
+#     --corpus PMC-Patients-ReCDS/PPR/corpus.jsonl \
+#     --dev-queries PMC-Patients-ReCDS/queries/dev_queries.jsonl \
+#     --dev-qrels PMC-Patients-ReCDS/PPR/qrels_dev.tsv \
+#     --test-queries PMC-Patients-ReCDS/queries/test_queries.jsonl \
+#     --test-qrels PMC-Patients-ReCDS/PPR/qrels_test.tsv \
+#     --sample-size 20000 --seed 42 \
+#     --out-dir PMC-Patients-ReCDS-sample
+data:
+  corpus_path: PMC-Patients-ReCDS-sample/corpus.jsonl
+  dev_queries_path: PMC-Patients-ReCDS-sample/dev_queries.jsonl
+  dev_qrels_path: PMC-Patients-ReCDS-sample/qrels_dev.tsv
+  test_queries_path: PMC-Patients-ReCDS-sample/test_queries.jsonl
+  test_qrels_path: PMC-Patients-ReCDS-sample/qrels_test.tsv
+runtime:
+  document_batch_size: 1000
+embedding_models:
+  - id: bge_small
+    model_name: BAAI/bge-small-en-v1.5
+    query_instruction: "Represent this sentence for searching relevant passages: "
+  - id: bge_base
+    model_name: BAAI/bge-base-en-v1.5
+    query_instruction: "Represent this sentence for searching relevant passages: "
+  - id: bge_large
+    model_name: BAAI/bge-large-en-v1.5
+    query_instruction: "Represent this sentence for searching relevant passages: "
+  - id: pubmedbert
+    model_name: pritamdeka/S-PubMedBert-MS-MARCO
+    query_instruction: ""
+chunk_configs:
+  - id: c400_o50
+    chunk_size: 400
+    chunk_overlap: 50
+  - id: c800_o100
+    chunk_size: 800
+    chunk_overlap: 100
+  - id: c1200_o150
+    chunk_size: 1200
+    chunk_overlap: 150
+retrievers:
+  - id: similarity_k10
+    type: similarity
+    top_k: 10
+    fetch_chunks: 50
+  - id: mmr_l03_k10
+    type: mmr
+    top_k: 10
+    fetch_chunks: 50
+    candidate_pool: 100
+    lambda_mult: 0.3
+  - id: mmr_l05_k10
+    type: mmr
+    top_k: 10
+    fetch_chunks: 50
+    candidate_pool: 100
+    lambda_mult: 0.5
+  - id: mmr_l08_k10
+    type: mmr
+    top_k: 10
+    fetch_chunks: 50
+    candidate_pool: 100
+    lambda_mult: 0.8
+baseline_run_id: bge_small__c800_o100__similarity_k10

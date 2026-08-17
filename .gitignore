@@ -1,0 +1,55 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+service-account*.json
+
+# Python environments, caches, and tooling
+venv/
+.venv/
+env/
+ENV/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+
+# Local application state and generated experiment artifacts
+vector_store/
+experiments/indexes/
+experiments/runs/
+experiments/logs/
+EXPERIMENT_STATUS.json
+CURRENT_EXPERIMENT.md
+*.sqlite3
+*.sqlite3-*
+*.pickle
+*.bin
+
+# Downloaded/generated datasets and large archives (obtain separately)
+PMC-Patients-ReCDS/
+PMC-Patients-ReCDS-sample/
+*.zip
+*.tar
+*.tar.gz
+
+# OS, editor, logs, and temporary files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log
+*.tmp
+*.swp
